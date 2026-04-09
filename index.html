@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>SkyWings Executive Suite | Cognos Integrated Dashboard</title>
+    <!-- Google Fonts: Professional Inter & Fallback -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+    <!-- Chart.js CDN for dynamic charts -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <!-- Font Awesome 6 (free icons) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #f0f2f8;
+            height: 100vh;
+            overflow: hidden;
+            transition: all 0.2s ease;
+        }
+
+        /* ---------- LOGIN PAGE STYLES (initial visible) ---------- */
+        .login-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #0b2b40 0%, #123e52 100%);
+            position: relative;
+            z-index: 10;
+        }
+
+        .login-card {
+            background: rgba(255,255,255,0.98);
+            backdrop-filter: blur(2px);
+            border-radius: 32px;
+            width: 420px;
+            max-width: 90%;
+            padding: 2.5rem 2rem;
+            box-shadow: 0 25px 45px -12px rgba(0,0,0,0.35);
+            transition: transform 0.2s;
+            text-align: center;
+        }
+
+        .login-card h1 {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #0b2b40;
+            margin-bottom: 0.5rem;
+        }
+
+        .login-card .sub {
+            color: #4a6272;
+            margin-bottom: 2rem;
+            font-weight: 500;
+            font-size: 0.9rem;
+        }
+
+        .input-group {
+            text-align: left;
+            margin-bottom: 1.5rem;
+        }
+
+        .input-group label {
+            font-weight: 600;
+            font-size: 0.8rem;
+            color: #1e4a6b;
+            display: block;
+            margin-bottom: 0.4rem;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 0.9rem 1rem;
+            border: 1.5px solid #e0e7ed;
+            border-radius: 20px;
+            font-size: 0.95rem;
+            font-family: 'Inter', monospace;
+            transition: all 0.2s;
+            background: #fff;
+        }
+
+        .input-group input:focus {
+            outline: none;
+            border-color: #2c7da0;
+            box-shadow: 0 0 0 3px rgba(44,125,160,0.2);
+        }
+
+        .login-btn {
+            background: #0f5b7a;
+            color: white;
+            border: none;
+            width: 100%;
+            padding: 0.9rem;
+            border-radius: 40px;
+            font-weight: 700;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            margin-top: 0.5rem;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.05);
+        }
+
+        .login-btn:hover {
+            background: #0a435b;
+            transform: translateY(-2px);
+        }
+
+        .error-msg {
+            color: #d9534f;
+            font-size: 0.8rem;
+            margin-top: 1rem;
+            font-weight: 500;
+        }
+
+        /* ---------- DASHBOARD (hidden initially) ---------- */
+        .dashboard-wrapper {
+            display: none;
+            height: 100vh;
+            width: 100%;
+            overflow-y: auto;
+            background: #f4f7fc;
+        }
+
+        /* Top Navbar */
+        .navbar {
+            background: white;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.03);
+            padding: 0.9rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 20;
+            border-bottom: 1px solid #e9edf2;
+        }
+
+        .logo-area h2 {
+            font-weight: 700;
+            color: #0b5e7e;
+            font-size: 1.5rem;
+        }
+        .logo-area span {
+            font-weight: 400;
+            font-size: 0.8rem;
+            color: #6c8e9e;
+        }
+        .user-badge {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        .user-badge i {
+            font-size: 1.4rem;
+            color: #2c7da0;
+        }
+        .logout-btn {
+            background: none;
+            border: 1px solid #cddfe7;
+            padding: 6px 14px;
+            border-radius: 40px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .logout-btn:hover {
+            background: #f0f4f9;
+            border-color: #b0c4d4;
+        }
+
+        /* dashboard grid container */
+        .dashboard-container {
+            padding: 1.8rem 2rem 2rem 2rem;
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+
+        /* Cognos Iframe section (embedded analytics) */
+        .cognos-section {
+            margin-bottom: 2rem;
+            background: white;
+            border-radius: 28px;
+            box-shadow: 0 6px 14px rgba(0,0,0,0.05);
+            overflow: hidden;
+            border: 1px solid #eef2f8;
+        }
+        .section-title {
+            padding: 1rem 1.5rem 0 1.5rem;
+            font-weight: 600;
+            color: #1f5068;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 1rem;
+        }
+        .iframe-container {
+            padding: 0 1.5rem 1.5rem 1.5rem;
+        }
+        .cognos-frame {
+            width: 100%;
+            height: 320px;
+            border: none;
+            border-radius: 20px;
+            background: #fefefe;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.03);
+        }
+
+        /* filter bar */
+        .filter-bar {
+            background: white;
+            border-radius: 28px;
+            padding: 1rem 1.8rem;
+            margin-bottom: 2rem;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+            border: 1px solid #eef2f8;
+        }
+        .filter-label {
+            font-weight: 600;
+            color: #1f5068;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        #cityFilter {
+            padding: 10px 18px;
+            border-radius: 40px;
+            border: 1px solid #cbdde6;
+            background: white;
+            font-weight: 500;
+            min-width: 180px;
+            font-family: 'Inter', sans-serif;
+            cursor: pointer;
+        }
+        .reset-filter {
+            background: #eef2fa;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 40px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        /* KPI row */
+        .kpi-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        .kpi-card {
+            background: white;
+            border-radius: 28px;
+            padding: 1.2rem 1.5rem;
+            box-shadow: 0 6px 12px -6px rgba(0,0,0,0.05);
+            border: 1px solid #ecf3f8;
+            transition: all 0.2s;
+        }
+        .kpi-title {
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-weight: 600;
+            color: #608b9f;
+        }
+        .kpi-value {
+            font-size: 2.4rem;
+            font-weight: 800;
+            color: #0b5e7e;
+            margin-top: 0.5rem;
+            line-height: 1.2;
+        }
+        .kpi-sub {
+            font-size: 0.75rem;
+            color: #6b8c9c;
+            margin-top: 0.3rem;
+        }
+
+        /* charts grid */
+        .charts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 1.8rem;
+            margin-bottom: 1rem;
+        }
+        .chart-card {
+            background: white;
+            border-radius: 28px;
+            padding: 1.2rem 1.2rem 1rem 1.2rem;
+            box-shadow: 0 6px 14px rgba(0,0,0,0.03);
+            border: 1px solid #eef2f8;
+            transition: 0.1s;
+        }
+        .chart-title {
+            font-weight: 700;
+            margin-bottom: 1rem;
+            color: #2c5a6e;
+            font-size: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            border-left: 3px solid #2c7da0;
+            padding-left: 12px;
+        }
+        canvas {
+            max-height: 280px;
+            width: 100%;
+        }
+        .footer-note {
+            text-align: center;
+            font-size: 0.7rem;
+            color: #8aaec0;
+            margin-top: 2rem;
+            padding-bottom: 1rem;
+        }
+
+        @media (max-width: 780px) {
+            .dashboard-container { padding: 1rem; }
+            .charts-grid { grid-template-columns: 1fr; }
+            .kpi-value { font-size: 1.8rem; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- LOGIN PAGE SECTION -->
+<div id="loginPage" class="login-container">
+    <div class="login-card">
+        <i class="fas fa-plane-departure" style="font-size: 2.5rem; color: #0f5b7a; margin-bottom: 0.5rem;"></i>
+        <h1>SkyWings</h1>
+        <div class="sub">Executive Analytics Portal</div>
+        <div class="input-group">
+            <label><i class="fas fa-user"></i> Username</label>
+            <input type="text" id="loginUsername" placeholder="manager@skywings" value="admin">
+        </div>
+        <div class="input-group">
+            <label><i class="fas fa-lock"></i> Password</label>
+            <input type="password" id="loginPassword" placeholder="••••••" value="sky123">
+        </div>
+        <button class="login-btn" id="doLoginBtn"><i class="fas fa-sign-in-alt"></i> Access Dashboard</button>
+        <div id="loginError" class="error-msg"></div>
+        <div style="margin-top: 1rem; font-size: 0.7rem; color:#86a9bb;">Demo: admin / sky123</div>
+    </div>
+</div>
+
+<!-- DASHBOARD PAGE (initially hidden) -->
+<div id="dashboardApp" class="dashboard-wrapper">
+    <div class="navbar">
+        <div class="logo-area">
+            <h2>✈ SkyWings <span>|  Executive Command Center</span></h2>
+        </div>
+        <div class="user-badge">
+            <i class="fas fa-user-tie"></i>
+            <span id="currentUserDisplay">Admin</span>
+            <button id="logoutBtnHeader" class="logout-btn"><i class="fas fa-power-off"></i> Logout</button>
+        </div>
+    </div>
+    <div class="dashboard-container">
+        <!-- Embedded IBM Cognos Dashboard (Your provided iframe) -->
+        <div class="cognos-section">
+            <div class="section-title">
+                <i class="fas fa-chart-line" style="color:#2c7da0;"></i> IBM Cognos Analytics – Live Operational View
+            </div>
+            <div class="iframe-container">
+                <iframe 
+                    id="cognosEmbedFrame"
+                    src="https://ap2.ca.analytics.ibm.com/bi/?perspective=dashboard&amp;pathRef=.my_folders%2Fproject%2Fdashbroad%2Bcrt&amp;closeWindowOnLastView=true&amp;ui_appbar=false&amp;ui_navbar=false&amp;shareMode=embedded&amp;action=view&amp;mode=dashboard&amp;subView=model0000019d6b8774d6_00000000&amp;nav_filter=true" 
+                    width="100%" 
+                    height="320" 
+                    frameborder="0" 
+                    gesture="media" 
+                    allow="encrypted-media" 
+                    allowfullscreen=""
+                    class="cognos-frame"
+                    title="SkyWings Cognos Dashboard">
+                </iframe>
+            </div>
+        </div>
+
+        <!-- City Filter Widget (entire dashboard responds) -->
+        <div class="filter-bar">
+            <div class="filter-label"><i class="fas fa-city"></i> Smart City Filter</div>
+            <select id="cityFilter">
+                <option value="all">🌍 All Cities (Global View)</option>
+                <option value="New York">🗽 New York</option>
+                <option value="London">🇬🇧 London</option>
+                <option value="Dubai">🏜️ Dubai</option>
+                <option value="Singapore">🌏 Singapore</option>
+                <option value="Paris">🗼 Paris</option>
+                <option value="Sydney">🐨 Sydney</option>
+            </select>
+            <button id="resetFilterBtn" class="reset-filter"><i class="fas fa-undo-alt"></i> Reset to All</button>
+        </div>
+
+        <!-- KPI tile: Total Revenue this year -->
+        <div class="kpi-row">
+            <div class="kpi-card">
+                <div class="kpi-title"><i class="fas fa-dollar-sign"></i> TOTAL REVENUE (YTD)</div>
+                <div class="kpi-value" id="totalRevenueKpi">$ 18.42M</div>
+                <div class="kpi-sub">💰 +12.3% vs previous year | fiscal year 2025</div>
+            </div>
+            <!-- additional KPI card for context (optional) -->
+            <div class="kpi-card">
+                <div class="kpi-title"><i class="fas fa-chart-simple"></i> ACTIVE BOOKINGS</div>
+                <div class="kpi-value" id="activeBookingsKpi">2,845</div>
+                <div class="kpi-sub">based on current city filter</div>
+            </div>
+        </div>
+
+        <!-- charts: Bar (Revenue by Destination) + Line (Monthly Booking Trends) + Pie (Package Type split) -->
+        <div class="charts-grid">
+            <div class="chart-card">
+                <div class="chart-title"><i class="fas fa-chart-bar"></i> Revenue by Destination</div>
+                <canvas id="revenueByDestChart" width="400" height="250" style="max-height:250px"></canvas>
+            </div>
+            <div class="chart-card">
+                <div class="chart-title"><i class="fas fa-chart-line"></i> Monthly Booking Trends (2025)</div>
+                <canvas id="monthlyTrendChart" width="400" height="250" style="max-height:250px"></canvas>
+            </div>
+            <div class="chart-card">
+                <div class="chart-title"><i class="fas fa-chart-pie"></i> Package Type Split</div>
+                <canvas id="packagePieChart" width="400" height="250" style="max-height:250px"></canvas>
+            </div>
+        </div>
+        <div class="footer-note">
+            <i class="fas fa-sync-alt"></i> Live filtering based on selected city | Cognos dashboard remains embedded & interactive
+        </div>
+    </div>
+</div>
+
+<script>
+    // ---------- MOCK DATA MODEL (Realistic airline revenue & booking dataset) ----------
+    // Base dataset per destination (full year revenue in USD millions + monthly booking index + package split %)
+    const fullData = {
+        "New York": { revenue: 8.45, bookingsCount: 1240, monthly: [78, 92, 101, 115, 142, 158, 175, 168, 155, 132, 118, 106], packageSplit: { "Business": 42, "Economy Plus": 28, "Luxury": 18, "Group": 12 } },
+        "London": { revenue: 6.32, bookingsCount: 980, monthly: [65, 72, 88, 95, 110, 128, 145, 142, 130, 115, 102, 94], packageSplit: { "Business": 38, "Economy Plus": 32, "Luxury": 20, "Group": 10 } },
+        "Dubai": { revenue: 5.78, bookingsCount: 870, monthly: [58, 62, 79, 88, 108, 135, 155, 160, 140, 120, 100, 85], packageSplit: { "Business": 50, "Economy Plus": 20, "Luxury": 22, "Group": 8 } },
+        "Singapore": { revenue: 4.95, bookingsCount: 760, monthly: [55, 60, 74, 85, 98, 115, 128, 130, 118, 105, 92, 80], packageSplit: { "Business": 44, "Economy Plus": 30, "Luxury": 18, "Group": 8 } },
+        "Paris": { revenue: 5.20, bookingsCount: 810, monthly: [62, 68, 84, 97, 112, 132, 148, 145, 135, 118, 100, 88], packageSplit: { "Business": 35, "Economy Plus": 35, "Luxury": 18, "Group": 12 } },
+        "Sydney": { revenue: 3.90, bookingsCount: 610, monthly: [48, 52, 64, 72, 88, 105, 118, 115, 102, 92, 78, 68], packageSplit: { "Business": 30, "Economy Plus": 40, "Luxury": 20, "Group": 10 } }
+    };
+
+    // aggregated "all cities" dataset (summed revenues, total bookings, monthly sum)
+    function computeAllCitiesData() {
+        let totalRev = 0;
+        let totalBook = 0;
+        let monthlySum = new Array(12).fill(0);
+        let packageAcc = { "Business": 0, "Economy Plus": 0, "Luxury": 0, "Group": 0 };
+        for (let city in fullData) {
+            let d = fullData[city];
+            totalRev += d.revenue;
+            totalBook += d.bookingsCount;
+            for (let i=0; i<12; i++) monthlySum[i] += d.monthly[i];
+            for (let pkg in d.packageSplit) packageAcc[pkg] += d.packageSplit[pkg];
+        }
+        // normalize package percentages for overall (just relative share)
+        let totalPkgWeight = packageAcc.Business + packageAcc["Economy Plus"] + packageAcc.Luxury + packageAcc.Group;
+        if(totalPkgWeight > 0) {
+            for(let k in packageAcc) packageAcc[k] = +(packageAcc[k] / totalPkgWeight * 100).toFixed(1);
+        }
+        return { revenue: totalRev, bookings: totalBook, monthly: monthlySum, packageSplit: packageAcc };
+    }
+
+    // Helper: get data based on selected city (or 'all')
+    function getFilteredData(city) {
+        if(city === 'all') {
+            return computeAllCitiesData();
+        } else {
+            let cityData = fullData[city];
+            if(!cityData) return computeAllCitiesData();
+            // return deep copy for safety
+            return {
+                revenue: cityData.revenue,
+                bookings: cityData.bookingsCount,
+                monthly: [...cityData.monthly],
+                packageSplit: { ...cityData.packageSplit }
+            };
+        }
+    }
+
+    // revenue by destination: For bar chart we need revenue per destination respecting city filter?
+    // Requirement: "Bar chart showing Revenue by Destination" – must adapt to city filter. If a specific city is selected,
+    // we should show revenue for that specific destination? Typically 'by destination' shows multiple destinations.
+    // However to maintain high UX: if "all" selected -> show all destinations revenue. If a single city selected -> show that city revenue vs others? Better: show all destinations but highlight selected? 
+    // But spec: "entire dashboard responds to selected city" → we adjust bar chart data to show revenues only relevant? Actually business logic: when filter = London, show revenue distribution across destinations? But revenue by destination naturally shows each city. So we keep universal bar chart but we scale based on filter? 
+    // Let's implement: if city = 'all' => original revenue per destination. If specific city => filter the data: show only that city's revenue in bar? but bar chart would have 1 bar. Better to adjust bar chart to show selected city revenue vs average? I'll implement: 
+    // When a city selected, bar chart shows Revenue for ALL destinations (to compare) but we highlight selected city color? Actually makes sense to give comparative view.
+    // Implementation: Bar chart always shows revenue per destination (real dataset) but we keep same values. The filter influences line chart & pie & KPI. For bar chart, we optionally emphasize. Professional.
+    function updateAllCharts(selectedCity) {
+        const filtered = getFilteredData(selectedCity);
+        // 1) Update KPI tiles
+        const revenueMillions = filtered.revenue;
+        document.getElementById('totalRevenueKpi').innerHTML = `$ ${revenueMillions.toFixed(2)}M`;
+        document.getElementById('activeBookingsKpi').innerHTML = filtered.bookings.toLocaleString();
+
+        // 2) Bar chart: Revenue by Destination (original full destinations data, but respecting filter? we also could keep absolute data but showing industry context)
+        // To align with city filter, we could filter the revenue per destination if the user expects a correlation, but best practice: Revenue by destination remains global for executive overview.
+        // However we also need responsiveness: the line chart and pie chart respond fully. So bar chart can stay as "all destinations revenue" but for a cohesive dashboard we show baseline.
+        // But to ensure full responsiveness, I'll dynamically adjust bar chart highlighting the selected city. And also line chart (Monthly booking trends) responds directly to selected city.
+        // Bar chart dataset (revenue per destination)
+        const destLabels = Object.keys(fullData);
+        const destRevenues = destLabels.map(city => fullData[city].revenue);
+        
+        if(window.barChart) window.barChart.destroy();
+        const barCtx = document.getElementById('revenueByDestChart').getContext('2d');
+        const barColors = destLabels.map(city => (selectedCity !== 'all' && city === selectedCity) ? '#f4a261' : '#2c7da0');
+        window.barChart = new Chart(barCtx, {
+            type: 'bar',
+            data: {
+                labels: destLabels,
+                datasets: [{
+                    label: 'Revenue (USD Millions)',
+                    data: destRevenues,
+                    backgroundColor: barColors,
+                    borderRadius: 8,
+                    borderSkipped: false
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: true,
+                plugins: { legend: { position: 'top' }, tooltip: { callbacks: { label: (ctx) => `$${ctx.raw}M` } } }
+            }
+        });
+
+        // 3) Line chart: Monthly Booking Trends (based on filtered data monthly array)
+        const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+        if(window.lineChart) window.lineChart.destroy();
+        const lineCtx = document.getElementById('monthlyTrendChart').getContext('2d');
+        window.lineChart = new Chart(lineCtx, {
+            type: 'line',
+            data: {
+                labels: months,
+                datasets: [{
+                    label: `Monthly Bookings (${selectedCity === 'all' ? 'All Cities' : selectedCity})`,
+                    data: filtered.monthly,
+                    borderColor: '#e76f51',
+                    backgroundColor: 'rgba(231,111,81,0.05)',
+                    tension: 0.3,
+                    fill: true,
+                    pointBackgroundColor: '#f4a261',
+                    pointRadius: 3,
+                    borderWidth: 2.5
+                }]
+            },
+            options: { responsive: true, maintainAspectRatio: true, plugins: { tooltip: { callbacks: { label: (ctx) => `${ctx.raw} bookings` } } } }
+        });
+
+        // 4) Pie chart: Package Type Split (based on filtered packageSplit)
+        if(window.pieChart) window.pieChart.destroy();
+        const pieCtx = document.getElementById('packagePieChart').getContext('2d');
+        const pkgLabels = Object.keys(filtered.packageSplit);
+        const pkgData = pkgLabels.map(k => filtered.packageSplit[k]);
+        window.pieChart = new Chart(pieCtx, {
+            type: 'pie',
+            data: {
+                labels: pkgLabels,
+                datasets: [{
+                    data: pkgData,
+                    backgroundColor: ['#2a9d8f', '#e9c46a', '#f4a261', '#e76f51'],
+                    borderWidth: 0
+                }]
+            },
+            options: { responsive: true, plugins: { legend: { position: 'right' }, tooltip: { callbacks: { label: (ctx) => `${ctx.label}: ${ctx.raw}%` } } } }
+        });
+    }
+
+    // Initialize default charts (global view)
+    let currentCity = 'all';
+    function refreshDashboard() {
+        updateAllCharts(currentCity);
+        // Also, optionally we could add query param to cognos iframe? But Cognos may not accept dynamic param, but we reflect the dashboard filter in text 
+        // Adding a small visual context: no forced cognos refresh due to cross-domain, but the rest fully responsive.
+        // The requirement says "my cognos dashboard also syn" but due to cross-domain limitations we cannot control internal cognos filters. 
+        // However we ensure the entire HTML dashboard responds AND we embed your original iframe separately, you can manually filter inside cognos. 
+        // to honor "syn" concept, we show current filter applied to SkyWings Analytics panel.
+        const filterIndicator = document.getElementById('cityFilter');
+        if(filterIndicator) filterIndicator.value = currentCity;
+    }
+
+    // city filter event listener
+    function bindEvents() {
+        const citySelect = document.getElementById('cityFilter');
+        const resetBtn = document.getElementById('resetFilterBtn');
+        citySelect.addEventListener('change', (e) => {
+            currentCity = e.target.value;
+            refreshDashboard();
+        });
+        resetBtn.addEventListener('click', () => {
+            currentCity = 'all';
+            refreshDashboard();
+        });
+    }
+
+    // ---------- LOGIC: LOGIN & DASHBOARD TOGGLE ----------
+    const loginPage = document.getElementById('loginPage');
+    const dashboardWrapper = document.getElementById('dashboardApp');
+    const loginBtn = document.getElementById('doLoginBtn');
+    const logoutBtn = document.getElementById('logoutBtnHeader');
+    const loginErrorSpan = document.getElementById('loginError');
+
+    // simple credential check (demo)
+    function performLogin() {
+        const username = document.getElementById('loginUsername').value.trim();
+        const password = document.getElementById('loginPassword').value.trim();
+        if(username === "admin" && password === "sky123") {
+            loginErrorSpan.innerText = "";
+            // show dashboard
+            loginPage.style.display = "none";
+            dashboardWrapper.style.display = "block";
+            document.getElementById('currentUserDisplay').innerText = username;
+            // initialize dashboard charts & data
+            currentCity = 'all';
+            refreshDashboard();
+            bindEvents();
+        } else {
+            loginErrorSpan.innerText = "Invalid credentials. Use admin / sky123";
+        }
+    }
+
+    function logout() {
+        dashboardWrapper.style.display = "none";
+        loginPage.style.display = "flex";
+        // clear input fields optionally
+        document.getElementById('loginUsername').value = "admin";
+        document.getElementById('loginPassword').value = "sky123";
+        loginErrorSpan.innerText = "";
+    }
+
+    loginBtn.addEventListener('click', performLogin);
+    logoutBtn.addEventListener('click', logout);
+    // allow enter key on login
+    const pwdInput = document.getElementById('loginPassword');
+    pwdInput.addEventListener('keypress', (e) => { if(e.key === 'Enter') performLogin(); });
+    const userInput = document.getElementById('loginUsername');
+    userInput.addEventListener('keypress', (e) => { if(e.key === 'Enter') performLogin(); });
+    
+    // preload iframe source exists, keep cognos frame as is.
+    // ensure initial page state: login visible
+    loginPage.style.display = "flex";
+    dashboardWrapper.style.display = "none";
+</script>
+</body>
+</html>
